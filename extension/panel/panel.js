@@ -10,7 +10,7 @@ $('settings').onclick = () => chrome.runtime.openOptionsPage();
 let tabId, active;
 let autoSend = false;
 let localOnly = false;
-let acknowledgment;
+let acknowledgment, progressTimer;
 
 function setMode(value) {
   localOnly = !!value;
@@ -267,6 +267,7 @@ function showReview(state, visible) {
 
 let revision = 0;
 function render(state, context) {
+  clearTimeout(progressTimer);
   clearTimeout(acknowledgment);
   active = state;
   showHistory([]);
@@ -306,11 +307,18 @@ function render(state, context) {
   };
   $('status').classList.toggle('loading', !!state.loading);
   $('status').textContent = state.loading ? 'Checking the answer and its assumptions…' : state.error || '';
+  if (state.loading && !localOnly && state.notifyAt) {
+    progressTimer = setTimeout(() => {
+      if (active === state && !localOnly) {
+        $('status').textContent = 'Still waiting for Gemini. You can switch to a local check at any time.';
+      }
+    }, Math.max(0,state.notifyAt-Date.now()));
+  }
   $('status').classList.toggle('fallback', !!state.local);
   if (state.local) {
-    const reason = state.reason === 'timeout' ? 'Online check timed out. ' :
+    const reason = state.reason === 'timeout' ? 'The online review stalled. Try Analyze latest answer again. ' :
       state.reason === 'audit' ? 'The revised answer failed a calculation check. ' :
-      state.reason === 'limit' ? 'Gemini usage limit reached. ' :
+      state.reason === 'limit' ? 'Online review limit reached. Try again later. ' :
       state.reason === 'evidence' ? 'The online review could not be matched to the text. ' :
       state.reason === 'service' ? 'Gemini is unavailable. ' : '';
     $('status').textContent = reason + (state.report ? 'Local review uses limited English patterns.' : 'Local review checks common English phrases only.');

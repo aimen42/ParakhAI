@@ -1,4 +1,4 @@
-# Parakh 2.1.0
+# Parakh 2.1.1
 
 Parakh checks which assumptions matter and prepares a follow-up for the same conversation. ChatGPT, Claude or Gemini writes the next answer in your chat. The developer provides online review through Parakh’s service. Users do not need a key or a build step.
 
@@ -6,7 +6,7 @@ Parakh checks which assumptions matter and prepares a follow-up for the same con
 
 ## Update or install
 
-- **Updating an unpacked copy** — Extract the ZIP. Copy the contents of the new Parakh folder into the existing folder, replacing older files. Open `chrome://extensions`, click **Reload** on Parakh, confirm version **2.1.0** and refresh your chat tabs. Start a fresh review.
+- **Updating an unpacked copy** — Extract the ZIP. Copy the contents of the new Parakh folder into the existing folder, replacing older files. Open `chrome://extensions`, click **Reload** on Parakh, confirm version **2.1.1** and refresh your chat tabs. Start a fresh review.
 - **First installation** — Unzip and keep the Parakh folder on your computer. Open `chrome://extensions` in Chrome 116 or newer. Enable **Developer mode**, click **Load unpacked** and select the Parakh folder containing `manifest.json`. Pin Parakh if you want quick access.
 - **Settings** — Use the gear in the panel. Online review is the default. Auto-send and the classic editor are off. [View settings](docs/settings.png).
 
@@ -25,7 +25,9 @@ Parakh checks which assumptions matter and prepares a follow-up for the same con
 
 Parakh recognizes short English greetings, spelling, simple definitions and arithmetic locally when the wording fits. It can also collect missing train and waitlist details when the reply explicitly asks for them. In the train example, a supplied position of WL 126 is kept in the original conversation. Only the missing details go into the follow-up. Parakh does not predict the odds itself.
 
-Other reviews make one request. The extension allows four seconds for a short online check and ten seconds for longer or more complex checks, including multi-step designs and questions with additional context. The short path covers up to 400 characters of input and 4,000 of reply, subject to content checks. These limits cover the review request. Chrome may need extra time to detect a finished reply or display the result. The original chatbot controls its own response time.
+Other reviews make one request. After four seconds for a short check or ten seconds for a complex one, the panel displays a progress message and continues waiting. You can start a review on another reply from its Parakh button. A late result from an older review cannot overwrite the current one.
+
+The online request stops if you switch to the local check, navigate away, start a new review, or reach a 100-second connection safeguard. Network errors and usage limits can also interrupt online reviews. If the online review fails, you can retry it using **Analyze latest answer**.
 
 **Use local check now** stops waiting for the service and immediately uses the local review. A request may already have reached the service. Enable **Local review only** in Settings before running a review to keep the check on your device. Limited English patterns can miss assumptions. In either case, add any missing context in the panel before sending.
 

@@ -30,7 +30,7 @@ function requestedFields(answer) {
   const fields = {};
   let list = 0;
   for (const line of answer.split(/\n+|(?<=[?!])\s+|(?<=[a-z]\.)\s+(?=[A-Z])/)) {
-    const request = /\b(?:tell me|share|provide|let me know|I(?:['’]ll)? need)\b/i.test(line);
+    const request = /\b(?:once you confirm|please confirm|can you confirm|could you confirm|tell me|share|provide|let me know|I(?:['’]ll)? need)\b/i.test(line);
     if (/\b(?:don['’]t|do not|never|no need|already|ignore|avoid|not required)\b/i.test(line)) {
       list = 0;
       continue;
@@ -59,17 +59,25 @@ const hasRoute = /\b[a-z]{2,} (?:to|->) (?!(?:get|be|confirm|clear|go|travel|mov
 const code = /\b(?:GN|RL|PQ|TQ|RQ|RS|CK)WL(?=\b|\d)/i;
 const position = /\b(?:(?:GN|RL|PQ|TQ|RQ|RS|CK)?WL|wait(?:ing)?[ -]?list(?:ed)?|waiting)\s*(?:(?:number|position|no[.]?)\s*)?(?:(?:is|of) )?[:/#-]?\s*\d{1,4}\b|\b\d{1,4} (?:waiting|WL)\b/i;
 
-function waitlist(raw, question, answer) {
+function waitlist(raw, question, answer, history) {
   const ranked = position.test(question);
-  if ((!ranked && !code.test(question) && !/\b(?:WL|wait(?:ing)?[ -]?list(?:ed)?)\b/i.test(question))
-      || !/\b(?:confirm\w*|chances?|probability|clear\w*|odds|likely)\b/i.test(question)
-      || !/\b(?:train|railways?|Garib Rath|GNWL|RLWL|PQWL|TQWL)\b/i.test(question+' '+answer)) return false;
   const asked = requestedFields(answer);
-  if (Object.keys(asked).length < 2) return false;
+  const followup = /\b(?:once you|please|could you|can you) confirm\b/i.test(answer)
+    && /\b(?:GNWL|RLWL|PQWL|TQWL|wait(?:ing)?[ -]?list|berths?|Garib Rath)\b/i.test(answer)
+    && /\btrain\b/i.test(answer) && (asked.train || asked.route);
+  if (!followup) {
+    if ((!ranked && !code.test(question) && !/\b(?:WL|wait(?:ing)?[ -]?list(?:ed)?)\b/i.test(question))
+        || !/\b(?:confirm\w*|chances?|probability|clear\w*|odds|likely)\b/i.test(question)
+        || !/\b(?:train|railways?|Garib Rath|GNWL|RLWL|PQWL|TQWL)\b/i.test(question+' '+answer)) return false;
+    if (Object.keys(asked).length < 2) return false;
+  }
+  // A saved trip may have only a date. Check the supplied fields separately.
+  const supplied = [question, ...history.filter(r=>r.key==='train_trip' &&
+    ['confirmed','corrected'].includes(r.mode)).map(r=>r.value)].join('\n');
   const missing = [];
-  if (asked.train && !/\b\d{5}\b/.test(question)) missing.push(['train number',asked.train]);
-  if (asked.date && !travelDate(question)) missing.push(['journey date',asked.date]);
-  if (asked.route && !hasRoute.test(question))
+  if (asked.train && !/\b\d{5}\b/.test(supplied)) missing.push(['train number',asked.train]);
+  if (asked.date && !travelDate(supplied)) missing.push(['journey date',asked.date]);
+  if (asked.route && !hasRoute.test(supplied.replace(/\b(?:follow-up|re-check|from and to stations|how to|want to|need to|going to|like to|have to)\b/gi,' ')))
     missing.push(['route (from and to stations)',asked.route]);
   if (missing.length) addQuestion(raw,'train_trip',missing,
     'The same waitlist position can have different prospects on another service, date or section of the route.',
@@ -106,7 +114,7 @@ function addQuestion(raw,key,fields,difference,original,alternative,options=[]) 
   });
 }
 
-export function quickReview(turn) {
+export function quickReview(turn, history=[]) {
   const question = turn?.question?.trim();
   const answer = turn?.answer?.trim();
   if (!question || !answer || question.length > 600 || answer.length > 6000) return null;
@@ -116,6 +124,6 @@ export function quickReview(turn) {
     answer_generator_instructions:'Use only the supplied details. Explain any remaining uncertainty.'
   };
   if (basic(question,answer)) return {raw,reason:'basic'};
-  if (waitlist(raw,question,answer)) return {raw,reason:'requested'};
+  if (waitlist(raw,question,answer,history)) return {raw,reason:'requested'};
   return null;
 }

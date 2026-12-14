@@ -5,7 +5,7 @@ import {localVerify} from './local-verify.js';
 import {collectChecks,contradictsChecks} from './checks.js';
 
 import {quickReview} from './quick.js';
-import {reviewBudget,withDeadline} from './deadline.js';
+import {fetchReview} from './deadline.js';
 const clarifyEndpoint = new URL('/api/clarify',reviewEndpoint).href;
 const endpoint = new URL('/api/verify',reviewEndpoint).href;
 const same = (a,b) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -154,7 +154,12 @@ export async function verifyTurn(state,context,changes,localOnly,signal) {
   };
   signal.throwIfAborted();
   if (handoff && !supplemental) {
-    const immediate = quickReview(turn);
+    const immediate = quickReview(turn,known);
+    if (immediate?.reason==='requested') {
+      const remaining = known.filter(r=>r.key!=='train_trip' ||
+        !['confirmed','corrected'].includes(r.mode));
+      return {...makeResult(immediate,turn,remaining,round,true),checks,quick:'requested'};
+    }
     if (immediate) return {...finish(immediate),quick:immediate.reason};
   }
   function limited(reason) {
@@ -171,30 +176,17 @@ export async function verifyTurn(state,context,changes,localOnly,signal) {
     return {...result,local:true,reason};
   }
   if (localOnly) return limited('preference');
+  const {data,reason} = await fetchReview(handoff ? clarifyEndpoint : endpoint,
+    {...turn,context,changes,checks,round,supplemental},signal);
+  signal.throwIfAborted();
+  if (reason) return limited(reason);
   try {
-    const budget = handoff ? reviewBudget(turn,supplemental) : 28500;
-    return await withDeadline(signal,budget,async requestSignal => {
-      const response = await fetch(handoff ? clarifyEndpoint : endpoint,{
-        method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
-        headers:{'Content-Type':'application/json'},signal:requestSignal,
-        body:JSON.stringify({...turn,context,changes,checks,round,supplemental})
-      });
-      if (!response.ok) return limited(response.status===429?'limit':response.status===504?'timeout':'service');
-      try {
-        const data = await response.json();
-        requestSignal.throwIfAborted();
-        if (!round && !supplemental && data.raw) {
-          data.raw=checkCommitments(data.raw,turn,known,handoff ? turn.answer : data.answer);
-        }
-        if (!handoff && contradictsChecks(data.answer)) return limited('audit');
-        return finish(data);
-      } catch (error) {
-        if (requestSignal.aborted) throw error;
-        return limited('evidence');
-      }
-    });
-  } catch (error) {
-    if (signal.aborted) throw error;
-    return limited(error.name==='TimeoutError' ? 'timeout' : 'service');
+    if (!round && !supplemental && data.raw) {
+      data.raw=checkCommitments(data.raw,turn,known,handoff ? turn.answer : data.answer);
+    }
+    if (!handoff && contradictsChecks(data.answer)) return limited('audit');
+    return finish(data);
+  } catch {
+    return limited('evidence');
   }
 }

@@ -107,7 +107,12 @@ export function showClarification(state, deliver) {
     questions.forEach((question,i) => readers.push(ask(form,question,report.detected_assumptions,prospective,i,state.quick === 'requested')));
     root.append(form);
   } else {
-    title.className = 'clarifyClear';
+    if (state.local && state.reason !== 'preference') {
+      title.className = 'clarifyNote';
+      title.textContent = state.reason === 'limit'
+        ? 'The local check found no questions. You can still add details to your prompt.'
+        : 'Online review incomplete. The local check found no questions. Try Analyze latest answer again or add details below.';
+    } else title.className = 'clarifyClear';
   }
   if (state.checks?.length) {
     const details = node('details','localChecks');

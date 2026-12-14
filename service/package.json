@@ -1,1 +1,1 @@
-{"name":"parakh-review-service","version":"2.1.0","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"node --test tests/*.test.mjs"}}
+{"name":"parakh-review-service","version":"2.1.1","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"node --test tests/*.test.mjs"}}

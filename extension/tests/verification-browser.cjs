@@ -90,6 +90,24 @@ async function test(browser, worker) {
       const entry = {url:request.url, method:request.method, body:await request.json()};
       self.log.push(entry);
       const result = self.results.shift();
+      if (result?.delay) {
+        entry.accept = request.headers.get('Accept');
+        return new Response(new ReadableStream({
+          start(stream) {
+            const encode = text => new TextEncoder().encode(text);
+            stream.enqueue(encode('  \n'));
+            const timer = setTimeout(() => {
+              stream.enqueue(encode(JSON.stringify(result.data)));
+              stream.close();
+            },result.delay);
+            request.signal.addEventListener('abort', () => {
+              clearTimeout(timer);
+              entry.aborted=true;
+              stream.error(request.signal.reason);
+            });
+          }
+        }));
+      }
       if (result?.stall) return new Promise((_,reject) => {
         request.signal.addEventListener('abort', () => {
           entry.aborted = true;
@@ -308,14 +326,52 @@ async function test(browser, worker) {
 
   await openChat('slow');
   const startTime = Date.now();
-  await request({stall:true},1);
-  const ms = Date.now()-startTime;
-  assert.ok(ms < 5700, 'Expected a bounded short review, took '+ms+'ms');
-  assert.equal((await calls()).at(-1).aborted,true);
-  assert.match(await panel.locator('#status').textContent(),/timed out/i);
-  await panel.locator('.clarifyCustom').fill('Online store');
-  await sendOnce(/Online store/);
-  console.log('PASS stalled service aborted and local handoff available ('+ms+' ms after click)');
+  await request({delay:5200,data:result([platform])},1,async()=>{
+    await scan();
+    await panel.locator('#status').filter({hasText:'Still waiting for Gemini'}).waitFor();
+    assert.ok(await panel.locator('#localNow').isVisible());
+  });
+  const requestLog = (await calls()).at(-1);
+  assert.equal(requestLog.aborted,undefined);
+  assert.equal(requestLog.accept,'application/json; wait=stream');
+  assert.equal(await panel.locator('.clarifyAssumption').textContent(),platform.assumption);
+  assert.doesNotMatch(await panel.locator('#status').textContent(),/waiting|timed out|local|stalled/i);
+  console.log('PASS slow Gemini result after progress notice ('+(Date.now()-startTime)+' ms after click)');
+
+  // Add the very next turn without reloading either the panel or the chat.
+  await chat.locator('main form').evaluate(form=>form.insertAdjacentHTML('beforebegin',
+    '<section data-turn="user"><div class="whitespace-pre-wrap">Can I share it with colleagues?</div></section>'+
+    '<section data-turn="assistant"><div class="markdown"><p>Give all colleagues edit access.</p></div></section>'));
+  await chat.locator('[data-parakh]').nth(1).waitFor();
+  const access = {...platform,key:'access',assumption:'All colleagues can change the list.',
+    evidence_from_draft:'Give all colleagues edit access.',assumed_value:'Editors',
+    affected_decisions:['D1'],question:'Who can change the list?',options:['Only me','All colleagues'],
+    original_scenario:'Everyone edits',alternative_scenario:'Only I can edit',alternative_interpretations:['Read only'],
+    consequence_if_wrong:'Other people can change the list.',difference_in_outcome:'Readers cannot edit.',
+    why_it_matters:'This changes the permissions you need.'};
+  const followup=result([access]);
+  followup.raw.user_intent='Share the list with colleagues';
+  followup.raw.decisions=[{decision_id:'D1',decision:'Allow edits',draft_evidence:access.evidence_from_draft,
+    classification:'ASSUMED',supporting_evidence:[]}];
+  const second = await request(followup,1,async()=>{
+    await scan();
+    await panel.locator('#sourceTitle').waitFor();
+    await panel.waitForFunction(()=>document.querySelector('#answerText').textContent.includes('edit access'));
+  });
+  assert.equal(second.question,'Can I share it with colleagues?');
+  assert.equal(second.answer,'Give all colleagues edit access.');
+  assert.equal(await panel.locator('.clarifyAssumption').textContent(),access.assumption);
+  assert.equal(await panel.locator('.clarifyPrompt').textContent(),access.question);
+  console.log('PASS same chat shows a different assumption for the next question after a slow reply');
+
+  await openChat('direct');
+  await worker.evaluate(()=>self.results.push({error:'limit',status:429}));
+  await scan();
+  await panel.locator('#status').filter({hasText:'Online review limit reached'}).waitFor();
+  assert.doesNotMatch(await panel.locator('body').innerText(),/No preliminary assumptions made|timed out/i);
+  assert.ok(await panel.locator('#analyzeLatest').isEnabled());
+  console.log('PASS streamed quota response stays distinct from an all-clear or timeout');
+
 }
 
 async function main() {

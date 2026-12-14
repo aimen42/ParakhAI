@@ -265,16 +265,75 @@ async function readTurn(request,verify) {
   return obj;
 }
 
-// Bound the whole provider trip, including reading a slow response body. The
-// deadline also releases the client if a transport ignores the abort signal.
-async function callProvider(payload,token,timeout) {
+// Flush headers immediately for MV3. JSON permits whitespace before a value,
+// so no partial model output or second parsing protocol reaches the extension.
+// Only new clients opt in. Older clients still receive the original HTTP codes.
+const wantsStream = request => request.headers.get('Accept')==='application/json; wait=stream';
+function waitingResponse(request, run) {
+  const disconnect = new AbortController();
+  const encoder = new TextEncoder();
+  let heartbeat;
+  let output;
+  const abort = () => {
+    output.close();
+    stop();
+  };
+  const stop = () => {
+    clearInterval(heartbeat);
+    request.signal?.removeEventListener('abort', abort);
+    disconnect.abort();
+  };
+  const body = new ReadableStream({
+    start(stream) {
+      output = stream;
+      if (request.signal?.aborted) {
+        stream.close();
+        return;
+      }
+      request.signal?.addEventListener('abort', abort, {once:true});
+      stream.enqueue(encoder.encode(' '.repeat(2048)+'\n'));
+      heartbeat = setInterval(() => {
+        if (stream.desiredSize > 0) stream.enqueue(encoder.encode('\n'));
+      }, 10000);
+      // Keep start synchronous so Chrome can consume the first bytes now.
+      void (async () => {
+        try {
+          const result = await run(disconnect.signal);
+          // HTTP status has already been sent. Preserve failures in the body.
+          const data = await result.json();
+          if (!result.ok) data.status = result.status;
+          if (!disconnect.signal.aborted) stream.enqueue(encoder.encode(JSON.stringify(data)));
+        } catch {
+          if (!disconnect.signal.aborted) stream.enqueue(encoder.encode('{"error":"unavailable","status":503}'));
+        } finally {
+          if (!disconnect.signal.aborted) stream.close();
+          clearInterval(heartbeat);
+          request.signal?.removeEventListener('abort', abort);
+        }
+      })();
+    },
+    cancel:stop
+  });
+  return new Response(body,{headers:{...cors,'Content-Type':'application/json',
+    'Cache-Control':'no-store, no-transform',Vary:'Origin, Accept'}});
+}
+
+// Older clients lack the streamed response and disconnect protocol. Bound
+// only that compatibility path. New clients control when to stop waiting.
+const LEGACY_GUARD = 90000;
+async function callProvider(payload,token,remaining,signal) {
   const controller = new AbortController();
-  let timer;
+  let timer, stop;
   const deadline = new Promise((_,reject)=>{
-    timer = setTimeout(()=>{
-      reject(new DOMException('Provider timeout','TimeoutError'));
+    stop = () => {
+      reject(new DOMException('Disconnected','AbortError'));
       controller.abort();
-    },timeout);
+    };
+    signal?.addEventListener('abort',stop,{once:true});
+    if (Number.isFinite(remaining)) timer = setTimeout(()=>{
+      reject(new DOMException('Provider stalled','TimeoutError'));
+      controller.abort();
+    },remaining);
   });
   async function read() {
     // Reject any 3xx response without forwarding the bearer token.
@@ -286,7 +345,10 @@ async function callProvider(payload,token,timeout) {
     return {response,completion};
   }
   try { return await Promise.race([read(),deadline]); }
-  finally { clearTimeout(timer); }
+  finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort',stop);
+  }
 }
 
 function briefReview(turn,supplemental) {
@@ -298,24 +360,30 @@ function briefReview(turn,supplemental) {
   return units.length<3 || !/\b(?:create|build|design|plan|implement|deploy|publish|install|schedule|recommend|choose|require\w*|decide|allocate|develop|compare|steps?)\b/i.test(material);
 }
 
-async function review(request,env,turn,verify,clarify) {
+async function review(request,env,turn,verify,clarify,signal) {
   if (!env.GEMINI_API_KEY || !env.DB) return fail('setup',503);
   let compact = false;
   const basic = clarify && briefReview(turn,turn.supplemental);
-  const timeout = clarify ? (basic ? 3600 : 9500) : 26000;
+  const until = wantsStream(request) ? Infinity : Date.now() + LEGACY_GUARD;
   const attempts = clarify ? 1 : 2;
   let payload = JSON.stringify({
     model:MODEL, ...(clarify ? clarificationPayload(turn,basic) : verify ? verificationPayload(turn) : {messages:buildMessages(turn.question,turn.answer),
       max_tokens:5800, response_format:reviewFormat})
   });
   for (let n=0;n<attempts;n++) {
+    if (signal?.aborted) return fail('cancelled',499);
+    if (Date.now()>=until) return fail('timeout',504);
     // Count even failed or retried requests. Never call Gemini without a reservation.
     if (!(await budget(request,env))) return fail('limit',429);
+    if (signal?.aborted) return fail('cancelled',499);
+    const remaining = until-Date.now();
+    if (remaining<=0) return fail('timeout',504);
     let response,completion;
     try {
-      ({response,completion} = await callProvider(payload,env.GEMINI_API_KEY,timeout));
+      ({response,completion} = await callProvider(payload,env.GEMINI_API_KEY,remaining,signal));
     } catch (err) {
-      if (clarify && err?.name==='TimeoutError') return fail('timeout',504);
+      if (signal?.aborted) return fail('cancelled',499);
+      if (err?.name==='TimeoutError') return fail('timeout',504);
       const type = ['TypeError','RangeError','TimeoutError','AbortError'].includes(err?.name) ? err.name : 'network';
       // Group platform failures without recording user text, headers or raw errors.
       const classification = ['redirect','abort','network','allow','denied','signal','timeout',
@@ -382,7 +450,10 @@ export default {
     if (request.method!=='POST') return fail('method',405);
     const turn = await readTurn(request,verify).catch(()=>null);
     if (!turn || (clarify && turn.round!==0)) return fail('invalid',400);
-    try { return await review(request,env,turn,verify,clarify); }
-    catch { return fail('quota_storage',503); }
+    const run = async signal => {
+      try { return await review(request,env,turn,verify,clarify,signal); }
+      catch { return fail('quota_storage',503); }
+    };
+    return wantsStream(request) ? waitingResponse(request,run) : run(request.signal);
   }
 };

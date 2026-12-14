@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewBudget,withDeadline} from '../lib/deadline.js';
+import {progressAfter,withDeadline} from '../lib/deadline.js';
 import {verifyTurn} from '../lib/review.js';
 import {chatMessage} from '../lib/chat-prompt.js';
 
@@ -8,16 +8,16 @@ const selected = {turn:{question:'Is this a good starting point?',answer:'Start 
   round:0,handoff:true,supplemental:''};
 const signal = new AbortController().signal;
 
-test('brief and longer time limits distinguish complex commitments even in short replies',()=>{
+test('progress notices distinguish complex commitments even in short replies',()=>{
   const plan = {question:'Design a shopping list app for a family. How should I build and distribute it?',
     answer:'Use React Native for iOS and Android. Create native push notifications. Publish the application to the Apple App Store and Google Play.'};
-  assert.equal(reviewBudget(selected.turn),4000);
-  assert.equal(reviewBudget({...selected.turn,question:'q'.repeat(400),answer:'a'.repeat(4000)}),4000);
-  assert.equal(reviewBudget({...selected.turn,question:'q'.repeat(401)}),10000);
-  assert.equal(reviewBudget({...selected.turn,answer:'a'.repeat(4001)}),10000);
-  assert.equal(reviewBudget(plan),10000);
-  assert.equal(reviewBudget({...selected.turn,question:'What symptoms should I watch for?'}),10000);
-  assert.equal(reviewBudget(selected.turn,'an earlier requirement'),10000);
+  assert.equal(progressAfter(selected.turn),4000);
+  assert.equal(progressAfter({...selected.turn,question:'q'.repeat(400),answer:'a'.repeat(4000)}),4000);
+  assert.equal(progressAfter({...selected.turn,question:'q'.repeat(401)}),10000);
+  assert.equal(progressAfter({...selected.turn,answer:'a'.repeat(4001)}),10000);
+  assert.equal(progressAfter(plan),10000);
+  assert.equal(progressAfter({...selected.turn,question:'What symptoms should I watch for?'}),10000);
+  assert.equal(progressAfter(selected.turn,'an earlier requirement'),10000);
 });
 
 test('even a reader that ignores abort is bounded, and a new review cancels immediately',async()=>{
@@ -61,4 +61,58 @@ test('a service response supplies questions only and cannot inject the side answ
   assert.equal(result.local,undefined);
   assert.deepEqual(Object.keys(result).sort(),['checks','meta','report']);
   assert.doesNotMatch(chatMessage({...selected,...result},[]),/REJECT_ME/);
+});
+
+test('a delayed JSON body stays online past 4, 10 and 30 seconds and stops the MV3 pulse on completion',async t=>{
+  t.mock.timers.enable({apis:['setInterval','setTimeout']});
+  let pulses=0;
+  const chromeBefore=globalThis.chrome;
+  globalThis.chrome={runtime:{getPlatformInfo:async()=>{pulses++;}}};
+  t.after(()=>{if(chromeBefore)globalThis.chrome=chromeBefore;else delete globalThis.chrome;});
+  const ready=Promise.withResolvers(), body=Promise.withResolvers();
+  let request;
+  const mock=t.mock.method(globalThis,'fetch',async(_,options)=>{
+    request=options;
+    return {ok:true,json:()=>{ready.resolve();return body.promise;}};
+  });
+  const waiting=verifyTurn(selected,[],[],false,signal);
+  await ready.promise;
+  assert.equal(request.headers.Accept,'application/json; wait=stream');
+  t.mock.timers.tick(45000);
+  assert.equal(request.signal.aborted,false);
+  assert.equal(pulses,3);
+  body.resolve({raw:{decisions:[],candidates:[]}});
+  const result=await waiting;
+  assert.ok(result.report);
+  assert.equal(result.local,undefined);
+  t.mock.timers.tick(100000);
+  assert.equal(pulses,3);
+  assert.equal(mock.mock.callCount(),1);
+});
+
+test('an interrupted stream cannot replace a newer review, even if its body later arrives',async t=>{
+  const started=Promise.withResolvers(), response=Promise.withResolvers();
+  const old=new AbortController();
+  const mock=t.mock.method(globalThis,'fetch',async()=>({ok:true,json:()=>{started.resolve();return response.promise;}}));
+  const first=verifyTurn(selected,[],[],false,old.signal);
+  await started.promise;
+  old.abort();
+  await assert.rejects(first,{name:'AbortError'});
+  mock.mock.mockImplementation(async()=>Response.json({raw:{decisions:[],candidates:[]}}));
+  const next=await verifyTurn({...selected,turn:{question:'Can you suggest an alternative?',answer:'Try a smaller plan.'}},[],[],false,signal);
+  assert.ok(next.report);
+  response.resolve({error:'upstream_unavailable',status:502});
+  assert.equal(next.local,undefined);
+  assert.equal(mock.mock.callCount(),2);
+});
+
+test('late failures after headers keep distinct reasons and never count as a successful review',async t=>{
+  for(const [status,reason] of [[429,'limit'],[504,'timeout'],[503,'service']]) {
+    const mock=t.mock.method(globalThis,'fetch',async()=>new Response('  \n'+JSON.stringify({status,error:'error'})));
+    const result=await verifyTurn(selected,[],[],false,signal);
+    assert.equal(result.local,true);
+    assert.equal(result.reason,reason);
+    assert.equal(mock.mock.callCount(),1);
+    mock.mock.restore();
+  }
 });

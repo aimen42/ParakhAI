@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Parakh",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Review the assumptions behind AI answers and send corrections to ChatGPT, Claude and Gemini.",
   "minimum_chrome_version": "116",
   "icons": {

@@ -594,7 +594,7 @@ test('clarification never retries overloads, malformed outputs, empty intent, ba
   assert.equal(f.calls.length,6);
 });
 
-test('clarification deadlines abort both hung requests and stalled response bodies without retrying',async t=>{
+test('legacy clarification deadlines abort both hung requests and stalled response bodies without retrying',async t=>{
   const f = setup(t);
   const delays=[];
   const realTimer = globalThis.setTimeout;
@@ -609,13 +609,13 @@ test('clarification deadlines abort both hung requests and stalled response bodi
     {question:'q'.repeat(401)},{answer:'a'.repeat(4001)},{supplemental:'Some context.'}]) {
     await error(await sendClarify(f,delta),504,'timeout');
   }
-  assert.deepEqual(delays,[3600,3600,9500,9500,9500]);
+  assert.deepEqual(delays,Array(5).fill(90000));
   assert.equal(f.calls.length,5);
   assert.ok(f.calls.every(call=>call.signal.aborted));
   assert.deepEqual(f.rows().map(row=>row.used),[5,5,5]);
 });
 
-test('short safety questions and multi-step designs get the longer review window',async t=>{
+test('complexity still shapes the generation, without a short time limit',async t=>{
   const f = setup(t);
   const delays=[];
   const realTimer = globalThis.setTimeout;
@@ -626,5 +626,67 @@ test('short safety questions and multi-step designs get the longer review window
     {question:'Can you explain the API?',answer:'An API connects pieces of software.'}]) {
     assert.equal((await sendClarify(f,delta)).status,200);
   }
-  assert.deepEqual(delays,[9500,9500,3600]);
+  assert.deepEqual(delays,[90000,90000,90000]);
+  assert.deepEqual(f.calls.map(call=>JSON.parse(call.body).max_tokens),[3000,3000,2200]);
+});
+
+const waiting = {path:'/api/clarify',body:JSON.stringify(verifyRequest),
+  headers:{Accept:'application/json; wait=stream'}};
+
+test('immediate headers, multiple heartbeats and one intact result after the old limits',async t=>{
+  const f=setup(t);
+  t.mock.timers.enable({apis:['setInterval','setTimeout']});
+  const started=Promise.withResolvers(), delayed=Promise.withResolvers();
+  f.respond=()=>{started.resolve();return delayed.promise;};
+  const response=await f.send(waiting);
+  assert.equal(response.status,200);
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  const reader=response.body.getReader();
+  const decode=new TextDecoder();
+  let text=decode.decode((await reader.read()).value);
+  assert.match(text,/^\s+$/);
+  await started.promise;
+  for(let i=0;i<12;i++){
+    t.mock.timers.tick(10000);
+    text+=decode.decode((await reader.read()).value);
+    assert.match(text,/^\s+$/);
+    assert.equal(f.calls[0].signal.aborted,false);
+  }
+  delayed.resolve(completion(JSON.stringify(clarification())));
+  text+=decode.decode((await reader.read()).value);
+  assert.equal(JSON.parse(text).raw.candidates[0].evidence_from_draft,'React Native');
+  assert.equal((await reader.read()).done,true);
+  t.mock.timers.tick(120000);
+  assert.equal(f.calls.length,1);
+  assert.equal(f.calls[0].signal.aborted,false);
+  assert.deepEqual(f.rows().map(row=>row.used),[1,1,1]);
+});
+
+test('a cancelled review stops the pending provider read without blocking the next one',async t=>{
+  const f=setup(t);
+  const started=Promise.withResolvers();
+  f.respond=n=>{
+    if(n===1) return {ok:true,status:200,json:()=>{started.resolve();return new Promise(()=>{});}};
+    return completion(JSON.stringify(clarification()));
+  };
+  const response=await f.send(waiting);
+  await started.promise;
+  await response.body.cancel();
+  assert.equal(f.calls[0].signal.aborted,true);
+  const next=await (await f.send(waiting)).json();
+  assert.equal(next.raw.candidates.length,1);
+  assert.equal(f.calls.length,2);
+});
+
+test('waiting mode preserves validation, quota and sanitized provider errors',async t=>{
+  const f=setup(t);
+  await error(await f.send({...waiting,origin:'https://invalid.example'}),403,'origin');
+  await error(await f.send({...waiting,body:'{}'}),400,'invalid');
+  assert.equal(f.calls.length,0);
+  f.respond=()=>new Response('private error',{status:429});
+  for (let i=0;i<6;i++) {
+    assert.deepEqual(await (await f.send(waiting)).json(),{error:'provider_quota',status:429});
+  }
+  assert.deepEqual(await (await f.send(waiting)).json(),{error:'limit',status:429});
+  assert.equal(f.calls.length,6);
 });

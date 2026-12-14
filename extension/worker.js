@@ -1,3 +1,4 @@
+import {progressAfter} from './lib/deadline.js';
 import {turnText} from './lib/analysis.js';
 import {verifyTurn,mergeChoices,resolveQuestions} from './lib/review.js';
 import {chatMessage} from './lib/chat-prompt.js';
@@ -48,7 +49,8 @@ async function startReview(tabId, message, site) {
     if (!question || (!answer && !message.manual)) return await publish({...state, error:unreadable});
     if (!latest) state.earlier = question.length > 140 ? question.slice(0, 137) + '…' : question;
     state.shortened = question.length > 8000 || answer.length > 32000;
-    await publish({...state, loading:true});
+    const notifyAt = Date.now()+progressAfter({question,answer:answer || ''},message.supplemental);
+    await publish({...state,loading:true,notifyAt});
     const {localOnly,classic} = await chrome.storage.local.get(['localOnly','classic']);
     const schedule = studyTotal(question, answer);
     if (schedule) state.schedule = schedule;

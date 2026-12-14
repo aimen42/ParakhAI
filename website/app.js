@@ -60,7 +60,7 @@ all('.choices button').forEach(choice=>choice.addEventListener('click',()=>{
 }));
 
 const link=one('[data-download]');
-const expected='acdc1cb02235bd0532269923d75a9b5007b7da46ea10b6de28c39262d45f280d';
+const expected='4205c080b314b9f9d4854d4d9e9eff18147bcc951879fe959141328674a8e5ea';
 const error=one('.download-error');
 function showSetup(){
   select(0);
