@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light;
+  --ink: #112941;
+  --secondary: #53657a;
+  --line: #dee5ec;
+  --wash: #f5f8fb;
+  --accent: #ff9933;
+  --green: #1fa971;
+  --amber: #f5b301;
+  --red: #e5484d;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: white;
+}
+* { box-sizing: border-box; }
+[hidden] { display:none !important; }
+body { font:inherit; }
+body, p, h1, h2, h3 { margin:0 }
+h1 { font-size:23px; letter-spacing:-.75px; line-height:1.25; font-weight:700 }
+h2 { font-size:17px; letter-spacing:-.35px; line-height:1.35; }
+.brand { display:flex; align-items:center; gap:10px; font-size:21px; font-weight:720; letter-spacing:-.7px }
+.brand img { width:32px; height:32px; }
+.muted { color:var(--secondary); font-size:13px }
+button, input, select, textarea { font:inherit; color:inherit; }
+button, summary, select { cursor:pointer; }
+button { border:none; background:none; padding:0; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:600; border-radius:9px; }
+button:disabled { opacity:.55; cursor:default; }
+svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.icon { width:34px; height:34px; border-radius:8px; color:var(--secondary); }
+.icon:hover { background:var(--wash); color:var(--ink); }
+.primary { padding:11px 20px; background:var(--accent); color:#14283c; font-weight:700; min-height:44px; }
+.primary:enabled:hover { background:#ffab53; }
+.primary:enabled:active { background:#fa9026; }
+.secondary { padding:9px 14px; border:1px solid var(--line); }
+.secondary:hover { background:var(--wash); }
+:focus-visible { outline:2px solid #cb6912; outline-offset:3px; }
+:where(input, textarea, select) { border:1px solid #cfd9e2; border-radius:8px; padding:10px 12px; min-width:0; width:100%; background:white; }
+:where(input, textarea, select):focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px #fff1df; }

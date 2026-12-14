@@ -1,0 +1,109 @@
+{
+  "answer_generator_instructions": "Use the chosen target platform. Reconsider the client, navigation, notifications, deployment and testing together. If unspecified, give separate web and mobile paths.",
+  "clarification_questions": [
+    {
+      "options": [
+        "Web browser",
+        "Mobile app",
+        "Both",
+        "Let AI decide"
+      ],
+      "question": "Where should people use the app?",
+      "question_id": "Q1",
+      "required": false,
+      "resolves_assumptions": [
+        "A1"
+      ],
+      "why_it_matters": "The target changes how people open the app, which controls it needs and how you deploy it."
+    }
+  ],
+  "delegated_decisions": [],
+  "detected_assumptions": [
+    {
+      "affected_decisions": [
+        "D1",
+        "D3",
+        "D2"
+      ],
+      "alternative_interpretations": [
+        "Offer the app through a web browser."
+      ],
+      "assumption": "The app needs to run as an installed mobile app.",
+      "assumption_id": "A1",
+      "category": "SCOPE",
+      "consequence_if_wrong": "The target changes how people open the app, which controls it needs and how you deploy it.",
+      "counterfactual_analysis": {
+        "alternative_scenario": "Offer the app through a web browser.",
+        "difference_in_outcome": "The target changes how people open the app, which controls it needs and how you deploy it.",
+        "material_difference": true,
+        "original_scenario": "Ship a mobile client.",
+        "validation_type": "estimated"
+      },
+      "dependency_type": "inferred",
+      "evidence_from_draft": "Use React Native for iOS and Android.",
+      "is_root_assumption": true,
+      "priority_score": 8.15,
+      "resolution": "ASK_USER",
+      "scores": {
+        "impact": 9,
+        "question_friction": 1,
+        "rework": 9,
+        "risk": 5,
+        "uncertainty": 9,
+        "user_resolvability": 10
+      },
+      "support_from_user_prompt": ""
+    }
+  ],
+  "discarded_assumptions": [],
+  "display_message": "Preliminary assumptions requiring clarification",
+  "explicit_requirements": [
+    "Design a shopping list app for a family",
+    "Determine how to build and distribute it"
+  ],
+  "external_verification_required": [],
+  "has_meaningful_assumptions": true,
+  "meaningful_assumption_count": 1,
+  "next_action": "ASK_USER",
+  "requires_user_input": true,
+  "reverse_engineering": {
+    "analysis_type": "observable_response_analysis",
+    "decisions": [
+      {
+        "classification": "ASSUMED",
+        "decision": "Use React Native to build for iOS and Android",
+        "decision_id": "D1",
+        "dependent_assumptions": [
+          "A1"
+        ],
+        "draft_evidence": "Use React Native for iOS and Android.",
+        "supporting_evidence": [
+          "React Native supports native apps for Android and iOS and also has projects for other platforms."
+        ]
+      },
+      {
+        "classification": "ASSUMED",
+        "decision": "Create native push notifications",
+        "decision_id": "D2",
+        "dependent_assumptions": [
+          "A1"
+        ],
+        "draft_evidence": "Create native push notifications.",
+        "supporting_evidence": []
+      },
+      {
+        "classification": "ASSUMED",
+        "decision": "Publish to Apple App Store and Google Play",
+        "decision_id": "D3",
+        "dependent_assumptions": [
+          "A1"
+        ],
+        "draft_evidence": "Publish the application to the Apple App Store and Google Play.",
+        "supporting_evidence": []
+      }
+    ]
+  },
+  "safe_defaults": [],
+  "user_intent": "Design and distribute a family shopping list app",
+  "verified_context": []
+}

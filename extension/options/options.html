@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parakh · Settings</title>
+  <link rel="icon" href="../icons/32.png">
+  <link rel="stylesheet" href="../lib/base.css">
+  <link rel="stylesheet" href="options.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <header><div class="brand"><img src="../icons/mark.svg" alt="">Parakh</div><span class="muted">Version 2.1.0</span></header>
+  <main>
+    <h1>Settings</h1>
+    <p class="muted intro">Choose how Parakh reviews answers and applies your corrections.</p>
+    <form id="form" autocomplete="off">
+      <section>
+        <h2>Analysis</h2>
+        <label class="toggle">
+          <span>Local review only<span class="muted" id="modeHint"></span></span>
+          <input type="checkbox" role="switch" id="localOnly" aria-describedby="modeHint">
+        </label>
+      </section>
+      <section>
+        <h2>Review style</h2>
+        <label class="toggle">
+          <span>Use the classic editor<span class="muted">Show the earlier editable list of assumptions and claims. Leave off to send a follow-up prompt to the original chat.</span></span>
+          <input type="checkbox" role="switch" id="classic">
+        </label>
+      </section>
+      <section>
+        <h2>Corrections</h2>
+        <label class="toggle">
+          <span>Send on Apply in the classic editor<span class="muted" id="sendHint"></span></span>
+          <input type="checkbox" id="autoSend" role="switch" aria-describedby="sendHint">
+        </label>
+      </section>
+      <footer><span id="feedback" role="status"></span>
+        <button class="primary" id="save" type="submit">Save settings</button>
+      </footer>
+    </form>
+    <div class="memory">
+      <div><h2>Conversation memory</h2>
+      <p class="muted">Clear clarification choices, saved facts and reviews across all chats.</p></div>
+      <button type="button" class="secondary" id="clearFacts">Clear memory</button>
+    </div>
+    <p class="muted privacy">Online reviews send the question, selected answer, additional context and recent clarification choices from the same chat to Parakh and Google Gemini. Pasted reviews do not use previous choices. The service keeps usage counters. Chat text and saved facts are not stored by the service. Wikipedia searches are optional.</p>
+  </main>
+</body>
+</html>

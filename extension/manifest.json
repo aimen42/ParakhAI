@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Parakh",
+  "version": "2.1.0",
+  "description": "Review the assumptions behind AI answers and send corrections to ChatGPT, Claude and Gemini.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Open Parakh"
+  },
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "panel/panel.html"
+  },
+  "options_page": "options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "content/site.js",
+        "adapters/chatgpt.js",
+        "content/main.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "content/site.js",
+        "adapters/claude.js",
+        "content/main.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "content/site.js",
+        "adapters/gemini.js",
+        "content/main.js"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8E1eI7z9BnxOVDVD9ubslpOUe+r6rDNlg6y3rBgOpqwKaKJB4br85kWJgkWYxMevy/fxxTCGKY9uMQSyrsUfvmsHwtiM1MabgM8w9hiN81SmgL8oKJjkHDVIejWk6EjOZQ6yyw+zXHbyZ+F7n6MVzF2mWi428jNrewDEPPi9lOEohOCScIE06VJZABzNmXom4CucwJugjfbA3H8CsibdsvtBHvNq2+QdUTTyeM2mJshof6Oh/umje92d1G2fy7DW03Ip8rTFshsXz+r8WPD7YYqIS1Ba689Z6q+b6uK0LnDlWtVnhaviA9Z73ZGOz5q0/b7WC4eiZYkLqBZtRRt5IQIDAQAB"
+}

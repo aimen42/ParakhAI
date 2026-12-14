@@ -1,0 +1,11 @@
+#history { border-top:1px solid var(--line); margin-top:6px; }
+#history summary { padding:14px 0; }
+#history .muted { font-size:12.5px; margin-bottom:10px; }
+#history article { background:var(--wash); border-radius:10px; padding:12px; margin-bottom:10px; }
+#history article p { white-space:pre-wrap; overflow-wrap:anywhere; }
+#history button { font-size:12.5px; margin-top:8px; min-height:30px; padding:4px 12px; }
+#history .historyUse { color:#205685; background:white; border:1px solid var(--line); }
+#history .historyUse:enabled:hover { border-color:#91a8bd; }
+#history .historyForget { margin-left:6px; color:var(--secondary); }
+#history .historyForget:enabled:hover { color:#b4232b; background:#fff1f2; }
+#history [role="alert"]:not(:empty) { color:#a02a31; font-size:12.5px; margin-top:6px; }

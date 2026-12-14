@@ -1,0 +1,10 @@
+{
+  "name": "parakh",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/turns.cjs && node tests/browser.cjs && node tests/verification-browser.cjs"
+  }
+}

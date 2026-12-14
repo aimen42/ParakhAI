@@ -1,0 +1,10 @@
+import {mkdir,copyFile,readFile,writeFile,cp} from 'node:fs/promises';
+for (const folder of ['dist/server','dist/.openai']) await mkdir(folder,{recursive:true});
+const main = await readFile('worker/index.js','utf8');
+const verify = await readFile('worker/verify.js','utf8');
+if (!main.startsWith("import {verificationInput,verificationPayload,verificationResult,lighterPayload,clarificationPayload,clarificationResult} from './verify.js';\n")) throw Error('Unexpected worker imports');
+await writeFile('dist/server/index.js',verify + '\n' + main.slice(main.indexOf('\n')+1));
+await copyFile('.openai/hosting.json','dist/.openai/hosting.json');
+await cp('drizzle','dist/drizzle',{recursive:true});
+JSON.parse(await readFile('dist/.openai/hosting.json','utf8'));
+if(typeof (await import('../dist/server/index.js')).default.fetch !== 'function') throw Error('Missing fetch handler');

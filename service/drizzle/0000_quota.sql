@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS parakh_quota (
+  bucket TEXT PRIMARY KEY NOT NULL,
+  used INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);

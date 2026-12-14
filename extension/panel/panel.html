@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parakh</title>
+  <link rel="stylesheet" href="../lib/base.css">
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="clarify.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img alt="" src="../icons/mark.svg">Parakh</div>
+    <button class="icon" id="settings" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 3.9 10.2 2h3.6l.6 1.9 2.2 1.2 2-.4 1.9 3.2-1.4 1.6v3l1.4 1.7-1.9 3.3-2-.4-2.2 1.3-.6 2.6h-3.6l-.6-2.6-2.2-1.3-2 .4-1.9-3.3L5 12.5v-3L3.5 8l1.9-3.3 2 .4z"/><circle cx="12" cy="11.4" r="3.3"/></svg>
+    </button>
+  </header>
+  <main>
+    <section id="welcome" hidden>
+      <img src="../icons/review.svg" width="158" alt="">
+      <h1 id="welcomeTitle"></h1>
+      <p class="muted" id="welcomeHint"></p>
+      <div id="welcomeAction"></div>
+      <p id="privacy" class="muted"></p>
+    </section>
+    <section id="review" hidden>
+      <details id="source">
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8m-8 4h5"/></svg><span id="sourceTitle"></span></summary>
+        <p id="answerText" dir="auto"></p>
+      </details>
+      <p class="muted" id="shortened" hidden>Long text is shortened for analysis. Parakh keeps the beginning and end.</p>
+      <div id="status" role="status"></div>
+      <button id="localNow" class="secondary" type="button" hidden>Use local check now</button>
+      <div id="reviewAction"></div>
+      <div id="clarify" hidden></div>
+      <div id="afterReview"></div>
+      <section id="editor" hidden>
+        <section id="summary" hidden>
+          <h1 id="summaryTitle">Parakh’s answer</h1>
+          <p id="overview" dir="auto"></p>
+          <details id="schedule" hidden>
+            <summary><span id="total"></span></summary>
+            <p>Parakh added these study blocks, including any classes, labs and revision listed here.</p>
+            <ul id="blocks"></ul>
+          </details>
+          <nav id="jump" aria-label="Review sections"></nav>
+        </section>
+        <section id="personal">
+          <div class="heading">
+            <h2>Personal assumptions</h2><span class="count" id="count"></span>
+            <button id="export" class="icon" title="Export assumptions as JSON" aria-label="Export assumptions as JSON">
+              <svg aria-hidden="true"><use href="../icons/ui.svg#export"/></svg>
+            </button>
+          </div>
+          <p class="muted" id="guidance">Check the quoted text and keep only what’s true.</p>
+          <p id="empty" class="muted" hidden></p>
+          <div id="items"></div>
+          <details id="dismissed" hidden>
+            <summary>Previously dismissed <span id="dismissedCount" class="count"></span></summary>
+            <p class="muted">These guesses appeared again. The correction asks the chatbot to drop them.</p>
+            <div id="dismissedRows"></div>
+          </details>
+          <div id="undoBar" class="muted" hidden>Assumption removed <button id="undo">Undo</button></div>
+          <button id="add"><svg aria-hidden="true"><use href="../icons/ui.svg#plus"/></svg>Add assumption</button>
+        </section>
+        <section id="dependencies" hidden>
+          <h2>What the answer depends on</h2>
+          <div id="conditions"></div>
+        </section>
+        <section id="gaps" hidden>
+          <h2>What’s still unknown</h2>
+          <ul id="missing"></ul>
+        </section>
+        <p id="noClaims" class="muted" hidden>No checkable factual claims found.</p>
+        <details id="claimSection" hidden>
+          <summary><svg aria-hidden="true"><use href="../icons/ui.svg#book"/></svg>Claims <span id="claimCount" class="count"></span></summary>
+          <p class="muted">These are statements from the answer. The quotes show where each came from.</p>
+          <div id="claims"></div>
+        </details>
+        <div id="history" hidden></div>
+      </section>
+    </section>
+    <div id="scanActions" hidden>
+      <button id="analyzeLatest" class="primary"><svg width="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 12l3 3 7-7"/></svg>Analyze latest answer</button>
+      <p id="scanError" role="alert" hidden></p>
+      <details id="manual">
+        <summary>Paste or highlight text</summary>
+        <form id="pasteForm">
+          <div class="fieldLine"><label for="pasteQuestion">Your question</label><button type="button" class="useHighlight" data-for="pasteQuestion">Use highlighted text</button></div>
+          <textarea id="pasteQuestion" required rows="2" maxlength="8000" placeholder="Paste your request here"></textarea>
+          <div class="fieldLine"><label for="pasteAnswer">Chatbot answer</label><button type="button" class="useHighlight" data-for="pasteAnswer">Use highlighted text</button></div>
+          <textarea id="pasteAnswer" rows="4" maxlength="32000" placeholder="Optional. Leave blank for a prospective analysis."></textarea>
+          <label for="supplemental">Relevant context (optional)</label>
+          <textarea id="supplemental" rows="2" maxlength="8000" placeholder="Earlier requirements, preferences, file excerpts or test results"></textarea>
+          <p id="highlightHelp" role="status" hidden></p>
+          <p class="muted">Leave the answer blank to analyze your request before a draft exists. Pasted reviews stay separate from chat memory.</p>
+          <button class="secondary" type="submit">Analyze this answer</button>
+        </form>
+      </details>
+    </div>
+  </main>
+  <footer id="handoff" hidden></footer>
+  <footer id="actions" hidden>
+    <details id="preview"><summary>Preview correction</summary><p id="prompt"></p></details>
+    <p id="notice" role="status"></p>
+    <button id="apply" class="primary">Apply<svg aria-hidden="true"><use href="../icons/ui.svg#arrow"/></svg></button>
+    <p id="behavior" class="muted"></p>
+  </footer>
+  <template id="rowTemplate">
+    <article class="item">
+      <div class="rowInfo">
+        <span class="confidence"></span>
+        <span class="category"></span>
+        <button class="icon edit" title="Edit assumption" aria-label="Edit assumption"><svg aria-hidden="true"><use href="../icons/ui.svg#edit"/></svg></button>
+        <button class="icon remove" title="Remove assumption" aria-label="Remove assumption"><svg aria-hidden="true"><use href="../icons/ui.svg#remove"/></svg></button>
+      </div>
+      <textarea dir="auto" rows="1" aria-label="Assumption" placeholder="Add a fact about your situation"></textarea>
+    </article>
+  </template>
+  <template id="explanationTemplate">
+    <div class="explanation">
+      <p class="reason" dir="auto"></p>
+      <details class="evidence">
+        <summary>Show quotes</summary>
+        <div class="quote questionQuote"><span>Question</span><blockquote dir="auto"></blockquote></div>
+        <div class="quote answerQuote"><span>Answer</span><blockquote dir="auto"></blockquote></div>
+      </details>
+    </div>
+  </template>
+</body>
+</html>

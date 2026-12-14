@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Parakh for Chrome — Download &amp; setup</title>
+  <meta name="description" content="Spot the assumptions behind AI replies and send corrections back to ChatGPT, Claude or Gemini. Download Parakh for desktop Chrome and follow the setup guide.">
+  <meta name="theme-color" content="#fffdf7">
+  <link rel="icon" href="assets/parakh.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/></symbol>
+    <symbol id="chrome" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><circle cx="12" cy="12" r="4.15"/><path d="M2.85 4.25A12 12 0 0 1 22.4 6H12a6 6 0 0 0-5.74 4.25Z M23.25 7.81A12 12 0 0 1 12.94 24l4.38-9a6 6 0 0 0-1-7.19ZM10.76 23.94A12 12 0 0 1 1.68 5.89L6.8 15a6 6 0 0 0 7.29 2.63Z"/></g></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4V3H5Q3 3 3 5v10h1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to download</a>
+  <header>
+    <div class="wrap bar">
+      <a href="#top" class="brand" aria-label="Parakh home"><img src="assets/parakh.svg" alt="" width="44" height="44">Parakh</a>
+      <nav aria-label="Main">
+        <a href="#how" class="how-link">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="#setup" class="guide"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Setup guide</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">A second look<br>at <em>AI answers.<svg viewBox="0 0 400 25" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20Q141 -5 391 13Q402 16 394 19Q201 9 6 25Q-3 25 4 20" fill="#ff922e"/></svg></em></h1>
+        <p class="summary">Parakh spots the assumptions in AI replies and helps you correct them, right in the same chat.</p>
+        <div class="cta">
+          <a class="download" href="Parakh-2.1.0.zip" download="Parakh-2.1.0.zip" data-download>
+            <svg class="icon" aria-hidden="true"><use href="#chrome"/></svg><span>Download for Chrome</span>
+          </a>
+          <p class="meta">Desktop Chrome <i>·</i> v2.1.0 <i>·</i> ZIP, 950 KB</p>
+        </div>
+        <div class="download-error" hidden role="alert"><span></span> <a download="Parakh-2.1.0.zip" href="Parakh-2.1.0.zip">Direct download</a></div>
+      </div>
+      <img class="hero-art" src="assets/detective.svg" alt="A smiling magnifying glass checking a chat reply" width="620" height="510" fetchpriority="high">
+    </section>
+    <div class="compat">
+      <div class="logos wrap">
+        <span>Works with</span>
+        <div><img src="assets/openai.svg" width="31" height="31" alt="">ChatGPT</div>
+        <div><img src="assets/claude-color.svg" width="32" height="32" alt="">Claude</div>
+        <div><img src="assets/gemini-color.svg" width="30" height="30" alt="">Gemini</div>
+      </div>
+    </div>
+    <section class="install" id="setup" aria-labelledby="setup-title">
+      <div class="wrap">
+        <div id="receipt" hidden tabindex="-1">
+          <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+          <p><strong>Download started.</strong> Check your Downloads folder for <b>Parakh-2.1.0.zip</b>.</p>
+          <a download="Parakh-2.1.0.zip" href="Parakh-2.1.0.zip">Download again</a>
+        </div>
+        <div class="setup-heading">
+          <h2 id="setup-title" tabindex="-1">Set up Parakh</h2>
+          <p>Use desktop Chrome 116 or newer. Keep Developer mode on while you use this version.</p>
+        </div>
+        <div class="walkthrough">
+          <div class="steps">
+            <details open>
+              <summary><span>1</span>Extract the ZIP<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+              <div class="explanation">
+                <p>On Windows, right-click the ZIP and choose <b>Extract All</b>. On Mac, double-click it. On Linux, choose <b>Extract Here</b>.</p>
+                <p>Move the extracted <b>Parakh</b> folder somewhere permanent, like Documents. Chrome loads the extension from this folder.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span>2</span>Turn on Developer mode<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+              <div class="explanation">
+                <p>Paste this address into a new Chrome tab and press Enter.</p>
+                <div class="address"><code>chrome://extensions</code><button class="copy" type="button" aria-label="Copy Chrome extensions address"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span>Copy</span></button></div>
+                <p>Turn on <b>Developer mode</b> at the top right. Leave it on. Chrome can disable unpacked extensions when it’s off.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span>3</span>Load the Parakh folder<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+              <div class="explanation">
+                <p>Click <b>Load unpacked</b> at the top left. Choose the <b>Parakh</b> folder that directly contains <code>manifest.json</code>, then click <b>Select Folder</b> or <b>Open</b>.</p>
+                <p>Look for Parakh 2.1.0 in your extensions and check that its switch is on.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span>4</span>Try it in a chat<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+              <div class="explanation">
+                <p>Open or refresh ChatGPT, <a href="https://claude.ai/" rel="noopener noreferrer" target="_blank">Claude</a> or <a href="https://gemini.google.com/" rel="noopener noreferrer" target="_blank">Gemini</a>. Click <b>Parakh</b> below a finished reply, or open it from Chrome’s Extensions menu and choose <b>Analyze latest answer</b>.</p>
+                <p>Answer any relevant questions, preview your prompt, then choose <b>Insert draft</b> or <b>Send</b>.</p>
+              </div>
+            </details>
+          </div>
+          <div class="illustrations" aria-hidden="true">
+            <div class="scene files">
+              <div class="filebox"><div class="folder flap"></div><div class="paper"><img src="assets/parakh.svg" alt=""></div><div class="folder front"></div><span>Parakh</span></div>
+              <svg class="glint" viewBox="0 0 100 80"><path d="M23 49l-9-21m25 14 5-33m14 38 15-15" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="scene" hidden>
+              <div class="window">
+                <div class="topbar"><i></i><i></i><i></i></div>
+                <div class="url">chrome://extensions</div>
+                <div class="chrome-row"><strong>Extensions</strong><span>Developer mode</span><i class="switch"></i></div>
+                <div class="tools"><b>Load unpacked</b><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="scene" hidden>
+              <div class="window">
+                <div class="topbar"><i></i><i></i><i></i></div>
+                <div class="tools"><b class="selected">Load unpacked</b><i></i><i></i></div>
+                <div class="folder-name"><i></i>Parakh</div>
+                <div class="manifest">manifest.json</div>
+              </div>
+            </div>
+            <div class="scene" hidden>
+              <div class="window sample">
+                <div class="topbar"><i></i><i></i><i></i></div>
+                <div class="bubble">Help me plan a trip to Goa.</div>
+                <p>Rent a car to explore the beaches.</p>
+                <div class="mini"><img src="assets/parakh.svg" alt="">Parakh</div>
+                <span class="cursor"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
+      <div class="questions-title">
+        <h2 id="faq-title">Common questions</h2>
+        <a class="how-link under" href="#how">See how Parakh works</a>
+      </div>
+      <div class="questions">
+        <details><summary>Why does Chrome ask for Developer mode?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary><p>This download is an unpacked extension. It hasn’t been reviewed by the Chrome Web Store. Chrome requires Developer mode to use it. Only install extensions from sources you trust. The ID shown in Chrome is a public extension identifier.</p></details>
+        <details><summary>Do I need my own Gemini API key?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary><p>No. Parakh’s online reviews use a developer-managed service with shared usage limits. If it’s busy or unavailable, Parakh can still run a limited local check and prepare a prompt.</p></details>
+        <details><summary>What happens to my chat data?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary><p>When you ask for an online review, Parakh sends the selected question and reply, extra context and recent choices from that chat to its review service and Google Gemini. The service stores usage counters. Recent choices stay in your browser for up to 30 days. You can clear them in Settings.</p><p>To keep checks on your device, enable <b>Local review only</b> in Parakh’s settings before analyzing a reply. Inserting or sending a prompt makes it available to the chat site.</p></details>
+        <details><summary>Why can’t Parakh read my chat?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary><p>Refresh your chat after installing. Check that Parakh is enabled and has permission to run on this site. Wait for the reply to finish, then try <b>Analyze latest answer</b>. You can also use <b>Paste or highlight text</b> and copy the prompt back into your chat.</p></details>
+        <details><summary>How do I update an existing installation?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary><p>Extract the latest ZIP. Copy the files inside its Parakh folder into your existing Parakh folder, replacing the old files. Open <code>chrome://extensions</code>, click the reload icon on Parakh and refresh your chat tabs.</p></details>
+      </div>
+    </section>
+    <section id="how" class="example wrap" aria-labelledby="example-title">
+      <div class="example-header"><h2 id="example-title">How it works</h2><button type="button" class="close" aria-label="Close example" hidden><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
+      <p>Click <strong>Parakh</strong> below a finished AI reply. Here’s a sample chat you can try.</p>
+      <div class="conversation">
+        <div class="bubble">Help me plan a trip to Goa.</div>
+        <p>Rent a car to explore the beaches.</p>
+      </div>
+      <div class="example-question">
+        <strong>Parakh spotted an assumption</strong>
+        <p>The plan assumes you’ll drive. How will you get around?</p>
+        <div class="choices" role="group" aria-label="Transport in this example">
+          <button type="button" aria-pressed="true" data-choice="public transport">Public transport</button>
+          <button type="button" aria-pressed="false" data-choice="taxis">Taxis</button>
+          <button type="button" aria-pressed="false" data-choice="a rental car">Rental car</button>
+        </div>
+      </div>
+      <h3>Your follow-up prompt</h3>
+      <p id="followup" aria-live="polite">Please update the Goa itinerary for public transport. Keep my other requirements and adjust the route and travel times.</p>
+      <p class="tip">In the extension, you can edit the draft or send it straight to the same chat.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="assets/parakh.svg" alt="" width="32" height="32">Parakh</a>
+      <div><a href="#setup">Setup guide</a><a href="#top">Back to top</a></div>
+    </div>
+  </footer>
+  <dialog aria-labelledby="example-title" id="demo"></dialog>
+  <div class="sr" id="live" aria-live="polite"></div>
+</body>
+</html>
